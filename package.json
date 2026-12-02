@@ -1,0 +1,8 @@
+{
+  "name": "dew-garden",
+  "version": "1.0.0",
+  "private": true,
+  "description": "露间 · 珠落玉盘 — 音乐、揉捏与接珠互动花园",
+  "scripts": {"start": "node serve.mjs"},
+  "engines": {"node": ">=18"}
+}
