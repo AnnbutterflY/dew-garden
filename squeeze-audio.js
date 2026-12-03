@@ -12,21 +12,22 @@ function prepareClaySounds(){
    const t=i/ac.sampleRate,u=t/duration;
    // Two broad pressure waves: a yielding press, then a sticky release.
    const pressure=Math.exp(-(((u-.30)/.22)**2))*.74+Math.exp(-(((u-.69)/.19)**2))*.42;
-   const cutoff=220+260*Math.sin(Math.PI*u)**2+variant*20,a=1-Math.exp(-2*Math.PI*cutoff/ac.sampleRate);
+   const cutoff=340+420*Math.sin(Math.PI*u)**2+variant*20,a=1-Math.exp(-2*Math.PI*cutoff/ac.sampleRate);
    soft+=a*((Math.random()*2-1)-soft);body+=.026*(soft-body);
    const sample=soft*.82+body*.55;high=.988*(high+sample-previous);previous=sample;
    const edge=Math.min(1,t/.055,(duration-t)/.11);
    data[i]=high*pressure*Math.max(0,edge)*2.8;
   }
-  let peak=0;for(const value of data)peak=Math.max(peak,Math.abs(value));if(peak>.68){const scale=.68/peak;for(let i=0;i<data.length;i++)data[i]*=scale}claySoundBuffers.push(buffer);
+  let energy=0;for(const value of data)energy+=value*value;const rms=Math.sqrt(energy/data.length),lift=.24/Math.max(.001,rms);for(let i=0;i<data.length;i++)data[i]=.68*Math.tanh(data[i]*lift/.68);claySoundBuffers.push(buffer);
  }
 }
 function playClaySound(strength=1){
  if(!ac||!playing||mode!=='play'||muted)return;
  const time=ac.currentTime;if(time-lastClaySoundTime<.29)return;lastClaySoundTime=time;prepareClaySounds();
  const source=ac.createBufferSource(),gain=ac.createGain(),low=ac.createBiquadFilter(),high=ac.createBiquadFilter();source.buffer=claySoundBuffers[claySoundVariant++%claySoundBuffers.length];source.playbackRate.value=.92+Math.random()*.13;
- low.type='lowpass';low.frequency.setValueAtTime(760,time);low.frequency.exponentialRampToValueAtTime(340,time+.32);low.frequency.linearRampToValueAtTime(570,time+.6);low.Q.value=.65;
- high.type='highpass';high.frequency.value=85;high.Q.value=.4;gain.gain.value=.7*Math.max(.35,Math.min(1,strength));
+ low.type='lowpass';low.frequency.setValueAtTime(1350,time);low.frequency.exponentialRampToValueAtTime(660,time+.32);low.frequency.linearRampToValueAtTime(1050,time+.6);low.Q.value=.65;
+ high.type='highpass';high.frequency.value=70;high.Q.value=.4;gain.gain.value=2.4*Math.max(.35,Math.min(1,strength));
+ if(typeof musicBus!=='undefined'&&musicBus?.gain){musicBus.gain.cancelScheduledValues(time);musicBus.gain.setTargetAtTime(.72,time,.07);musicBus.gain.setTargetAtTime(1,time+.72,.22)}
  source.connect(high).connect(low).connect(gain).connect(channels.touch);source.start(time+.005);claySoundVoices.push(source);
  if(claySoundVoices.length>2){try{claySoundVoices.shift().stop()}catch{}}
  source.onended=()=>{source.disconnect();low.disconnect();high.disconnect();gain.disconnect();claySoundVoices=claySoundVoices.filter(v=>v!==source)};
