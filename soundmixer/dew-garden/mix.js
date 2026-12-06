@@ -11,6 +11,12 @@ const key = "dew-garden-mixer";
 let stored;
 try { stored = JSON.parse(localStorage.getItem(key)); } catch {}
 let round = stored?.round ?? starting();
+function registerLifeMelody(p) {
+  if(!p||typeof p.name!=='string'||!Array.isArray(p.notes)||!p.notes.length||p.notes.length>16||!p.notes.every(n=>(n.midi===null||Number.isInteger(n.midi)&&n.midi>=60&&n.midi<=72)&&Number.isFinite(n.beats)&&n.beats>=.5&&n.beats<=2))return false;
+  tunes[3]=[p.name.slice(0,80),p.notes.map(n=>n.midi),[48,53,43,48],1,p.notes.map(n=>n.beats)];return true;
+}
+if(round.workshopMelody&&registerLifeMelody(round.workshopMelody))round.track=3;
+if(!tunes[round.track])round=starting();
 const history = stored?.history ?? [];
 const stage = document.querySelector("#stage");
 const phase = document.querySelector("#step");
@@ -19,6 +25,7 @@ let volume = 30;
 // A new workshop brings a short listening brief into the existing A/B activity.
 export function beginWorkshopMix(brief = {}) {
   stop(); round = starting();
+  if(registerLifeMelody(brief.melody)){round.track=3;round.workshopMelody=JSON.parse(JSON.stringify(brief.melody));round.mixes.forEach(mix=>{mix.bpm=Math.max(40,Math.min(120,brief.melody.bpm||60))});}
   if (typeof brief.scene === 'string' && brief.scene.trim()) round.scene = brief.scene.slice(0,80);
   if (typeof brief.note === 'string') round.note = brief.note.slice(0,160);
   if (brief.slow) round.mixes.forEach(mix => { mix.bpm = 52; });
@@ -74,11 +81,11 @@ async function play(control) {
   try { await context.resume(); } catch { stop(); return; }
   if (playing !== index) return;
   control.setAttribute("aria-pressed","true");
-  const [,melody,bass,subdivision] = tunes[round.track];
+  const [,melody,bass,subdivision,durations] = tunes[round.track];
   let cursor = 0;
   function tick() {
     const mix = round.mixes[index];
-    const interval = 60 / mix.bpm / subdivision;
+    const interval = 60 / mix.bpm / subdivision * (durations?.[cursor % melody.length] || 1);
     const accent = cursor % (mix.meter * subdivision) === 0 ? mix.accent / 100 : 0;
     tone(melody[cursor % melody.length], mix.voice, .28 * (1 + accent), voices[mix.voice][2]);
     if (cursor % subdivision === 0 && mix.bass) {
@@ -106,7 +113,7 @@ function render() {
   const volumeControl = `<label>试听音量<output>${volume}%</output><input name="volume" aria-label="试听音量" type="range" min="0" max="100" value="${volume}" data-suffix="%"></label>`;
   const trackName = tunes[round.track][0];
   if (current === "request") {
-    stage.innerHTML = `<form><section><label>曲目<select name="track">${tunes.map(([title],i)=>option(title,i,round.track)).join("")}</select></label>
+    stage.innerHTML = `<form><section><label>曲目<select name="track">${tunes.map(([title],i)=>!round.workshopMelody||i===round.track?option(title,i,round.track):'').join("")}</select></label>
       <label>聆听场景<input type="text" name="scene" maxlength="80" required value="${escape(round.scene)}"></label>
       <label>声音提示<input type="text" name="note" maxlength="160" value="${escape(round.note)}" placeholder="例如，读书时想听得轻一些"></label></section>
       <div class="actions">${button("交给调配员")}</div></form>`;
