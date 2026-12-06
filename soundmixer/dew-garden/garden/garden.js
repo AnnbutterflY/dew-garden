@@ -38,7 +38,7 @@ function nature(kind){
  const lfo=ac.createOscillator(),depth=ac.createGain();lfo.frequency.value=kind==='wind'?.075:.31;depth.gain.value=kind==='wind'?.13:.04;lfo.connect(depth).connect(amplitude.gain);lfo.start();source.start();
 }
 function voice(midi,time,duration,bus,strength=.17,type=instrument){
- if(!ac)return null;time=Math.max(time,ac.currentTime+.005);
+ if(!ac)return null;const sampled=window.DewSamples?.play(ac,type,midi,time,duration,bus,strength);if(sampled){notes.push(sampled);setTimeout(()=>{notes=notes.filter(n=>n!==sampled)},Math.max(0,(sampled.end-ac.currentTime)*1000+100));return sampled}time=Math.max(time,ac.currentTime+.005);
  const envelope=ac.createGain(),tone=ac.createBiquadFilter();tone.type='lowpass';tone.frequency.value=type==='violin'?2700:3600;tone.Q.value=.4;
  tone.connect(envelope);envelope.connect(bus);
  const oscillators=[],attack=type==='violin'?.24:.012,release=type==='violin'?.55:1.15;
