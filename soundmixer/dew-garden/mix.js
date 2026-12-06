@@ -15,7 +15,7 @@ const layerDefaults=(mix,i)=>({melody:70,chords:48,chordVoice:i?3:0,pattern:i?0:
 round.mixes=round.mixes.map(layerDefaults);
 function registerLifeMelody(p) {
   if(!p||typeof p.name!=='string'||!Array.isArray(p.notes)||!p.notes.length||p.notes.length>128||!p.notes.every(n=>(n.midi===null||Number.isInteger(n.midi)&&n.midi>=60&&n.midi<=72)&&Number.isFinite(n.beats)&&n.beats>=.5&&n.beats<=2))return false;
-  const sequence=window.lifeSequence(p);tunes[3]=[p.name.slice(0,140),sequence.map(n=>n.midi),window.lifeBase(p).bars.map(b=>b[0]),1,sequence.map(n=>n.beats),sequence];return true;
+  const sequence=p.rehearsal?.ready?window.lifeCowSequence(p):window.lifeSequence(p);tunes[3]=[p.name.slice(0,140),sequence.map(n=>n.midi),window.lifeBase(p).bars.map(b=>b[0]),1,sequence.map(n=>n.beats),sequence];return true;
 }
 if(round.workshopMelody&&registerLifeMelody(round.workshopMelody))round.track=3;
 if(!tunes[round.track])round=starting();
@@ -31,6 +31,7 @@ export function beginWorkshopMix(brief = {}) {
   if (typeof brief.scene === 'string' && brief.scene.trim()) round.scene = brief.scene.slice(0,80);
   if (typeof brief.note === 'string') round.note = brief.note.slice(0,160);
   if (brief.slow) round.mixes.forEach(mix => { mix.bpm = 52; });
+  if(brief.melody?.rehearsal){const settings=window.lifeCowSettings(brief.melody);round.mixes.forEach(mix=>Object.assign(mix,settings));round.note=[round.note,window.lifeCowBrief(brief.melody)].filter(Boolean).join(' · ');}
   save(); render();
 }
 const notes = new Set();
