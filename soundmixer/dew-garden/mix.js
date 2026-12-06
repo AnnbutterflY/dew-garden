@@ -10,16 +10,25 @@ const starting = () => ({step:"request",track:0,scene:"睡前放松",note:"",
 const key = "dew-garden-mixer";
 let stored;
 try { stored = JSON.parse(localStorage.getItem(key)); } catch {}
-let round = stored?.round ?? starting();
+const savedRound=stored?.round;
+let round=savedRound&&typeof savedRound==='object'&&!Array.isArray(savedRound)?{...starting(),...savedRound}:starting();
+if(!['request','mix','listen','result'].includes(round.step))round.step='request';
+round.scene=typeof round.scene==='string'?round.scene.slice(0,80):'睡前放松';
+round.note=typeof round.note==='string'?round.note.slice(0,160):'';
+const savedMixes=Array.isArray(round.mixes)?round.mixes:[];
+round.mixes=starting().mixes.map((defaults,i)=>({...defaults,...(savedMixes[i]&&typeof savedMixes[i]==='object'?savedMixes[i]:{})}));
+if(!Array.isArray(round.order)||round.order.length!==2||!round.order.includes(0)||!round.order.includes(1)){round.order=[0,1];if(round.step==='listen'||round.step==='result')round.step='mix'}
+round.preferred=round.preferred===1?1:0;round.chosen=round.chosen===1?1:0;
 const layerDefaults=(mix,i)=>({melody:70,chords:48,chordVoice:i?3:0,pattern:i?0:1,...mix});
 round.mixes=round.mixes.map(layerDefaults);
 function registerLifeMelody(p) {
   if(!p||typeof p.name!=='string'||!Array.isArray(p.notes)||!p.notes.length||p.notes.length>128||!p.notes.every(n=>(n.midi===null||Number.isInteger(n.midi)&&n.midi>=60&&n.midi<=72)&&Number.isFinite(n.beats)&&n.beats>=.5&&n.beats<=2))return false;
   const sequence=p.rehearsal?.ready?window.lifeCowSequence(p):window.lifeSequence(p);tunes[3]=[p.name.slice(0,140),sequence.map(n=>n.midi),window.lifeBase(p).bars.map(b=>b[0]),1,sequence.map(n=>n.beats),sequence];return true;
 }
-if(round.workshopMelody&&registerLifeMelody(round.workshopMelody))round.track=3;
+if(round.workshopMelody){try{if(registerLifeMelody(round.workshopMelody))round.track=3}catch{round.track=0;round.step='request'}}
 if(!tunes[round.track])round=starting();
-const history = stored?.history ?? [];
+const history=Array.isArray(stored?.history)?stored.history.filter(item=>item&&typeof item==='object').slice(0,100):[];
+const historyTitle=item=>typeof item.title==='string'?item.title:(tunes[item.track]?.[0]||'之前的自定义小曲');
 const stage = document.querySelector("#stage");
 const phase = document.querySelector("#step");
 let context, timer, playing, master, layerBuses;
@@ -152,7 +161,7 @@ function render() {
       </section><div class="actions">${button("再调一轮",'data-new')}</div>`;
   }
   document.querySelector("#history").innerHTML = history.length
-    ? history.map(item=>`<li>${escape(item.scene)} · ${tunes[item.track][0]} · 调配员 ${"AB"[item.preferred]} / 聆听者 ${"AB"[item.chosen]}</li>`).join("")
+    ? history.map(item=>`<li>${escape(item.scene)} · ${escape(historyTitle(item))} · 调配员 ${"AB"[item.preferred]} / 聆听者 ${"AB"[item.chosen]}</li>`).join("")
     : "<li>完成第一轮后，结果会出现在这里。</li>";
 }
 stage.addEventListener("input", ({target}) => {
@@ -188,7 +197,7 @@ stage.addEventListener("submit", event => {
     step("listen");
   } else if (round.step === "listen") {
     round.chosen = round.order[Number(data.get("chosen"))];
-    history.unshift({track:round.track,scene:round.scene,preferred:round.preferred,chosen:round.chosen});
+    history.unshift({track:round.track,title:tunes[round.track]?.[0]||round.workshopMelody?.name||"自定义小曲",scene:round.scene,preferred:round.preferred,chosen:round.chosen});
     step("result");
     document.dispatchEvent(new CustomEvent('workshop:mix-result', {detail:{scene:round.scene,track:tunes[round.track][0],mix:{...round.mixes[round.chosen]},same:round.preferred===round.chosen}}));
   }

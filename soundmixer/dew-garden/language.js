@@ -1,5 +1,12 @@
 (() => {
   const english = {
+"之前的自定义小曲":"An earlier custom piece",
+"正在打开声音小路…":"Opening your sound trail…",
+"如果等了一会儿仍没打开，可以重新加载；本机内容会保留。":"If the trail does not open, try reloading. Your saved content stays on this device.",
+"小路还没打开，":"The trail has not opened yet.",
+"再试一次。":"Please try again.",
+"本机保存的内容会保留。":"Your saved content stays on this device.",
+"重新加载":"Reload",
 "和牛合奏":"Duet with the Cow",
 "带上你的小曲，":"Bring your piece along",
 "和牛排练三小段。":"and rehearse three little parts with the cow.",
