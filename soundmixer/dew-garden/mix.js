@@ -11,6 +11,8 @@ const key = "dew-garden-mixer";
 let stored;
 try { stored = JSON.parse(localStorage.getItem(key)); } catch {}
 let round = stored?.round ?? starting();
+const layerDefaults=(mix,i)=>({melody:70,chords:48,chordVoice:i?3:0,pattern:i?0:1,...mix});
+round.mixes=round.mixes.map(layerDefaults);
 function registerLifeMelody(p) {
   if(!p||typeof p.name!=='string'||!Array.isArray(p.notes)||!p.notes.length||p.notes.length>128||!p.notes.every(n=>(n.midi===null||Number.isInteger(n.midi)&&n.midi>=60&&n.midi<=72)&&Number.isFinite(n.beats)&&n.beats>=.5&&n.beats<=2))return false;
   const sequence=window.lifeSequence(p);tunes[3]=[p.name.slice(0,140),sequence.map(n=>n.midi),window.lifeBase(p).bars.map(b=>b[0]),1,sequence.map(n=>n.beats),sequence];return true;
@@ -20,11 +22,11 @@ if(!tunes[round.track])round=starting();
 const history = stored?.history ?? [];
 const stage = document.querySelector("#stage");
 const phase = document.querySelector("#step");
-let context, timer, playing, master;
+let context, timer, playing, master, layerBuses;
 let volume = 30;
 // A new workshop brings a short listening brief into the existing A/B activity.
 export function beginWorkshopMix(brief = {}) {
-  stop(); round = starting();
+  stop(); round = starting();round.mixes=round.mixes.map(layerDefaults);
   if(registerLifeMelody(brief.melody)){round.track=3;round.workshopMelody=JSON.parse(JSON.stringify(brief.melody));round.mixes.forEach(mix=>{mix.bpm=Math.max(40,Math.min(120,brief.melody.bpm||60))});}
   if (typeof brief.scene === 'string' && brief.scene.trim()) round.scene = brief.scene.slice(0,80);
   if (typeof brief.note === 'string') round.note = brief.note.slice(0,160);
@@ -50,11 +52,11 @@ export function stop() {
   playing = undefined;
   for (const control of stage.querySelectorAll("[data-play]")) control.setAttribute("aria-pressed","false");
 }
-function tone(midi, voice, level, duration) {
+function tone(midi, voice, level, duration, layer="melody", delay=0) {
   if (midi === null || level === 0) return;
-  if(Array.isArray(midi)){midi.forEach(n=>tone(n,voice,level/Math.sqrt(midi.length),duration));return;}
-  const now = context.currentTime;
-  const sampled=window.DewSamples?.play(context,["piano","flute","harp","violin"][voice],midi,now,duration,master,level);if(sampled){notes.add(sampled);sampled.source.addEventListener("ended",()=>notes.delete(sampled));return;}
+  if(Array.isArray(midi)){midi.forEach(n=>tone(n,voice,level/Math.sqrt(midi.length),duration,layer,delay));return;}
+  const now = context.currentTime+delay;const bus=layerBuses?.[layer]||master;
+  const sampled=window.DewSamples?.play(context,["piano","flute","harp","violin"][voice],midi,now,duration,bus,level);if(sampled){notes.add(sampled);sampled.source.addEventListener("ended",()=>notes.delete(sampled));return;}
   const oscillator = context.createOscillator();
   const envelope = context.createGain();
   oscillator.type = voices[voice][1];
@@ -62,7 +64,7 @@ function tone(midi, voice, level, duration) {
   envelope.gain.setValueAtTime(.0001,now);
   envelope.gain.exponentialRampToValueAtTime(level,now + (voice === 3 ? .07 : .009));
   envelope.gain.exponentialRampToValueAtTime(.0001,now + Math.max(.09,duration));
-  oscillator.connect(envelope).connect(master);
+  oscillator.connect(envelope).connect(bus);
   notes.add(oscillator);
   oscillator.onended = () => { notes.delete(oscillator); oscillator.disconnect(); envelope.disconnect(); };
   oscillator.start(now);
@@ -77,7 +79,8 @@ async function play(control) {
     context = new AudioContext();
     master = context.createGain();
     master.gain.value = volume / 100;
-    master.connect(context.destination);
+    const limiter=context.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=3;master.connect(limiter).connect(context.destination);
+    layerBuses=Object.fromEntries(['melody','chords','bass'].map(name=>{const bus=context.createGain();bus.connect(master);return[name,bus]}));
   }
   playing = index;
   try { await context.resume(); } catch { stop(); return; }
@@ -86,14 +89,20 @@ async function play(control) {
   const [,melody,bass,subdivision,durations,arrangement] = tunes[round.track];
   let cursor = 0;
   function tick() {
-    const mix = round.mixes[index];
+    const mix = layerDefaults(round.mixes[index],index);
     const interval = 60 / mix.bpm / subdivision * (durations?.[cursor % melody.length] || 1);
     const accent = cursor % (mix.meter * subdivision) === 0 ? mix.accent / 100 : 0;
-    tone(melody[cursor % melody.length], mix.voice, .28 * (1 + accent), Math.max(voices[mix.voice][2],interval*.85));
-    if(arrangement&&mix.bass){const event=arrangement[cursor%arrangement.length];if(event.bass!==undefined)tone(event.chord||event.bass,mix.voice,mix.bass/600,2.8)}
+    tone(melody[cursor % melody.length], mix.voice, .28 * mix.melody/100 * (1 + accent), Math.max(voices[mix.voice][2],interval*.85));
+    if(arrangement){const event=arrangement[cursor%arrangement.length];if(event.bass!==undefined){
+      const chord=event.chord||window.lifeHarmonyFor?.(round.workshopMelody?.baseId,event.bass)||[event.bass,event.bass+4,event.bass+7];
+      const span=60/mix.bpm*(event.harmonyBeats||4),strength=.18*mix.chords/100;
+      if(mix.chords){if(mix.pattern===1){const pattern=[0,1,2,1,0,1,2,1];pattern.forEach((degree,i)=>tone(chord[degree],mix.chordVoice,strength*.6,span/3,'chords',i*span/8))}else tone(chord,mix.chordVoice,strength,span*.94,'chords')}
+      if(mix.bass)tone(event.bass-12,0,.10*mix.bass/65,span*.9,'bass');
+    }}
     if (!arrangement && cursor % subdivision === 0 && mix.bass) {
       const line = Math.floor((cursor % melody.length) / (melody.length / bass.length));
-      tone(bass[line], 1, mix.bass / 390, interval * subdivision * 1.2);
+      tone(bass[line], 0, mix.bass / 650, interval * subdivision * 1.2,'bass');
+      if(cursor%(subdivision*4)===0&&mix.chords)tone(window.lifeHarmonyFor?.(['moonlight','ode','mozart'][round.track],bass[line])||[bass[line],bass[line]+4,bass[line]+7],mix.chordVoice,.18*mix.chords/100,60/mix.bpm*3.8,'chords');
     }
     cursor++;
     timer = setTimeout(tick,interval * 1000);
@@ -101,12 +110,17 @@ async function play(control) {
   tick();
 }
 function card(mix,index) {
-  const select = (label,field,options) => `<label>${label}<select data-version="${index}" name="${field}">${options}</select></label>`;
-  return `<section><h2>版本 ${"AB"[index]}</h2>
-    ${select("音色","voice",voices.map(([label],i)=>option(label,i,mix.voice)).join(""))}
-    ${select("拍号","meter",[2,3,4].map(n=>option(n+"/4",n,mix.meter)).join(""))}
-    ${fields.map(([field,label,min,max,suffix])=>`<label>${label}<output>${mix[field]}${suffix}</output><input type="range" aria-label="${label}" name="${field}" data-version="${index}" data-suffix="${suffix}" min="${min}" max="${max}" value="${mix[field]}"></label>`).join("")}
-    ${button("试听 "+ "AB"[index],`type="button" data-play="${index}" aria-pressed="false"`)}
+  mix=layerDefaults(mix,index);
+  const select=(label,field,options)=>`<label>${label}<select data-version="${index}" name="${field}">${options}</select></label>`;
+  const range=(field,label,max=100)=>`<label>${label}<output>${mix[field]}%</output><input type="range" aria-label="${label}" name="${field}" data-version="${index}" data-suffix="%" min="0" max="${max}" value="${mix[field]}"></label>`;
+  const voiceOptions=field=>voices.map(([label],i)=>option(label,i,mix[field])).join('');
+  return `<section><h2>版本 ${"AB"[index]}</h2><p class="ensemble-note">旋律在前，和弦铺底，低音托住节拍。</p>
+    <fieldset class="music-layer"><legend>① 主旋律</legend>${select('旋律音色','voice',voiceOptions('voice'))}${range('melody','旋律音量')}</fieldset>
+    <fieldset class="music-layer"><legend>② 和弦伴奏</legend>${select('和弦音色','chordVoice',voiceOptions('chordVoice'))}${select('和弦织法','pattern',option('铺开的长和弦',0,mix.pattern)+option('流动的分解和弦',1,mix.pattern))}${range('chords','和弦音量')}</fieldset>
+    <fieldset class="music-layer"><legend>③ 低音</legend>${range('bass','低音音量',65)}</fieldset>
+    ${select('拍号','meter',[2,3,4].map(n=>option(n+'/4',n,mix.meter)).join(''))}
+    ${fields.filter(([field])=>field!=='bass').map(([field,label,min,max,suffix])=>`<label>${label}<output>${mix[field]}${suffix}</output><input type="range" aria-label="${label}" name="${field}" data-version="${index}" data-suffix="${suffix}" min="${min}" max="${max}" value="${mix[field]}"></label>`).join('')}
+    ${button('试听 '+ 'AB'[index],`type="button" data-play="${index}" aria-pressed="false"`)}
   </section>`;
 }
 function render() {

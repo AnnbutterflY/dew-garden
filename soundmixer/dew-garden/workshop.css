@@ -5,3 +5,5 @@
 
 @media(max-width:600px){html[lang=en] .journey-header{gap:8px;padding:9px 3vw;min-height:54px}html[lang=en] .journey-brand{font-size:15px;letter-spacing:.6px}html[lang=en] .journey-header ol{gap:10px;flex-wrap:nowrap;font-size:10px;width:100%;justify-content:space-between}html[lang=en] .journey-header li+li:before{display:none}html[lang=en] .play-note{padding:4px 12px}html[lang=en] .play-note p{font-size:10px;line-height:1.4;margin:3px 0}html[lang=en] .play-note button{font-size:10px;white-space:nowrap}html[lang=en] .journey-footer{padding:6px 12px}html[lang=en] .journey-footer button{font-size:11px}}
 
+
+.music-layer{border:0;border-top:1px dashed #888;padding:12px 0;margin:15px 0;min-width:0}.music-layer legend{font-weight:bold;padding:0 10px 0 0}.ensemble-note{font-size:12px;color:#666}.music-layer label{margin:8px 0}
