@@ -1,5 +1,23 @@
 (() => {
   const english = {
+"先接玉盘，找到喜欢的名曲；再捏珠编出一首 16 小节的小曲，带去给牛弹。":"Catch pearls to discover a familiar piece you like. Then squeeze beads to compose a sixteen-bar response and play it to the cow.",
+"① 接玉盘 · 先找到喜欢的名曲":"① Catch pearls · find a piece you like",
+"② 捏捏编曲 · 把心情写成一首曲子":"② Squeeze and compose · turn your mood into music",
+"就选这首，开始捏捏编曲 →":"Choose this piece and start composing →",
+"选这首，开始捏捏编曲":"Choose this piece and compose",
+"♫ 听我的完整小曲":"♫ Hear my whole response",
+"← 回去接曲":"← Back to catching pearls",
+"接住一声，遇见喜欢的曲子":"Catch a note, discover a favourite",
+"点圆盘开启移动，再点暂停。接到盘面或盘沿才响；换曲听听，不必每颗都接住。":"Tap the plate to start moving it; tap again to stop. A note sounds when a pearl touches the plate or rim. Try different pieces. You can miss a few pearls.",
+"随手捏几颗珠，旋律会长成 16 小节：有开头、变化和结尾。点「听我的完整小曲」试听。":"Squeeze a few beads and a sixteen-bar melody takes shape, with a beginning, variation and ending. Tap “Hear my whole response” to listen.",
+"16 小节 · 64 音 · 约 1 分钟":"16 bars · 64 notes · about a minute",
+"16 小节 / 64 音":"16 bars / 64 notes",
+"把我的完整小曲带给牛":"Take my whole response to the cow",
+"把这一首带去调配":"Take this piece to the mixer",
+"你的触碰会变成一首约一分钟的小曲。":"Your touches become a piece lasting about a minute.",
+"先慢慢接，听听哪首合心意。":"Catch at your own pace and find a piece you like.",
+"正在演奏你的完整小曲：16 小节，有起伏，也有结尾。":"Playing your whole response: sixteen bars, with a contour and an ending.",
+"触碰会编成 16 小节，有主题、变化和收尾，整首带去下一段。":"Your touches become sixteen bars with a theme, variations and a closing phrase. The whole piece travels with you.",
 "这碗汤的旋律，":"The tune in this soup",
 "是你刚才搅出来的。":"is the one you just stirred.",
 "刚才走过的小路，":"The path you just walked",
@@ -730,6 +748,7 @@
   const normalize = text => text.trim().replace(/\s+/g, " ");
   const lookup = (table, key) => Object.hasOwn(table, key) ? table[key] : undefined;
   const patterns = [
+    [/^第 (\d+) \/ (\d+) 页 · 第 (\d+) \/ (\d+) 音$/,(_,p,total,n,count)=>`Page ${p} of ${total} · Note ${n} of ${count}`],
     [/^第 (\d+) 处，留白 ([\d.]+) 拍$/,(_,n,b)=>`Position ${n}, rest for ${b} beats`],
     [/^(.+？) · 可以不选$/, (_, prompt) => `${translateEnglish(prompt)} · Optional`],
     [/^(已留住：|我想保留：|我想放回的日常：|想放回的日常：|现在来到)(.+)$/, (_, label, value) =>

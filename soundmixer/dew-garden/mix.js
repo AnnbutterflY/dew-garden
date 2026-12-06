@@ -12,8 +12,8 @@ let stored;
 try { stored = JSON.parse(localStorage.getItem(key)); } catch {}
 let round = stored?.round ?? starting();
 function registerLifeMelody(p) {
-  if(!p||typeof p.name!=='string'||!Array.isArray(p.notes)||!p.notes.length||p.notes.length>16||!p.notes.every(n=>(n.midi===null||Number.isInteger(n.midi)&&n.midi>=60&&n.midi<=72)&&Number.isFinite(n.beats)&&n.beats>=.5&&n.beats<=2))return false;
-  const sequence=window.lifeSequence(p);tunes[3]=[p.name.slice(0,140),sequence.map(n=>n.midi),window.lifeBase(p).bars.map(b=>b[0]),1,sequence.map(n=>n.beats)];return true;
+  if(!p||typeof p.name!=='string'||!Array.isArray(p.notes)||!p.notes.length||p.notes.length>128||!p.notes.every(n=>(n.midi===null||Number.isInteger(n.midi)&&n.midi>=60&&n.midi<=72)&&Number.isFinite(n.beats)&&n.beats>=.5&&n.beats<=2))return false;
+  const sequence=window.lifeSequence(p);tunes[3]=[p.name.slice(0,140),sequence.map(n=>n.midi),window.lifeBase(p).bars.map(b=>b[0]),1,sequence.map(n=>n.beats),sequence];return true;
 }
 if(round.workshopMelody&&registerLifeMelody(round.workshopMelody))round.track=3;
 if(!tunes[round.track])round=starting();
@@ -83,14 +83,15 @@ async function play(control) {
   try { await context.resume(); } catch { stop(); return; }
   if (playing !== index) return;
   control.setAttribute("aria-pressed","true");
-  const [,melody,bass,subdivision,durations] = tunes[round.track];
+  const [,melody,bass,subdivision,durations,arrangement] = tunes[round.track];
   let cursor = 0;
   function tick() {
     const mix = round.mixes[index];
     const interval = 60 / mix.bpm / subdivision * (durations?.[cursor % melody.length] || 1);
     const accent = cursor % (mix.meter * subdivision) === 0 ? mix.accent / 100 : 0;
     tone(melody[cursor % melody.length], mix.voice, .28 * (1 + accent), Math.max(voices[mix.voice][2],interval*.85));
-    if (cursor % subdivision === 0 && mix.bass) {
+    if(arrangement&&mix.bass){const event=arrangement[cursor%arrangement.length];if(event.bass!==undefined)tone(event.chord||event.bass,mix.voice,mix.bass/600,2.8)}
+    if (!arrangement && cursor % subdivision === 0 && mix.bass) {
       const line = Math.floor((cursor % melody.length) / (melody.length / bass.length));
       tone(bass[line], 1, mix.bass / 390, interval * subdivision * 1.2);
     }
