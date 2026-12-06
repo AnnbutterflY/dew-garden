@@ -1,5 +1,25 @@
 (() => {
   const english = {
+"↓ 跟着下方亮起的琴键弹":"↓ Play the highlighted keys below","从这一句重新跟弹":"Restart this guided phrase",
+"Ⅱ 暂停试听":"Ⅱ Pause preview","▶ 试听这个伴奏":"▶ Preview this accompaniment","▶ 试听今天这一版":"▶ Preview today’s version",
+"牛在弹。听完这一句，会自动开始跟弹。":"The cow is playing. Your guided turn starts automatically afterwards.",
+"正在帮你弹这一句。":"Playing your answer for you.",
+"轮到你：按下方亮起的琴键，谱子会等你。":"Your turn: press the highlighted key below. The score will wait.",
+"四句都接好啦。点右下角，去弹今天的心情。":"All four answers are ready. Use Next at the bottom right to play today’s mood.",
+"先点「牛先弹」，下一句会自动进入跟弹。":"Start with the cow. Your guided turn follows automatically.",
+"↻ 从这一句重新跟弹":"↻ Restart my guided phrase",
+"♪ 牛在弹…":"♪ The cow is playing…",
+"再合奏一遍":"Play the duet again",
+"▶ 牛先弹 → 我来跟弹":"▶ Cow first → my guided turn",
+"想直接弹，或需要帮忙？":"Want to play now, or need a hand?",
+"接一句，直接跟弹":"Start my guided answer now",
+"帮我弹这一句":"Play this phrase for me",
+"按亮起的琴键，我会等你。":"Press the highlighted key. I will wait.",
+"① 点上面试听伴奏，选好后点右下角进入下一步。":"① Try an accompaniment above, then use Next at the bottom right.",
+"按下方亮起的琴键，或按键盘上对应的字母。":"Press the highlighted key below, or its letter on your keyboard.",
+"② 牛弹完会自动跟弹。想停就停，不限时。":"② Your guided turn starts after the cow. Stop whenever you like. No time limit.",
+"③ 选场景和心情，听满意后点右下角带去调配。":"③ Choose a setting and mood, then use Next at the bottom right to take it to the mixer.",
+"这一句是留白，慢慢听就好。":"This phrase is a pause. Take your time listening.",
 "之前的自定义小曲":"An earlier custom piece",
 "正在打开声音小路…":"Opening your sound trail…",
 "如果等了一会儿仍没打开，可以重新加载；本机内容会保留。":"If the trail does not open, try reloading. Your saved content stays on this device.",
@@ -835,6 +855,8 @@
   const normalize = text => text.trim().replace(/\s+/g, " ");
   const lookup = (table, key) => Object.hasOwn(table, key) ? table[key] : undefined;
   const patterns = [
+    [/^轮到你：先按 (\w)，或点下方亮起的琴键。$/,(_,key)=>`Your turn: press ${key}, or the highlighted key below.`],
+    [/^第 (\d+) \/ 4 轮$/,(_,n)=>`Round ${n} of 4`],
     [/^第 (\d+) \/ 4 轮 · 不用赶节奏$/,(_,n)=>`Round ${n} of 4 · no need to rush`],
     [/^这一段，留在(.+)。$/,(_,scene)=>`This phrase belongs ${translateEnglish(scene)}.`],
     [/^第 (\d+) \/ (\d+) 页 · 第 (\d+) \/ (\d+) 音$/,(_,p,total,n,count)=>`Page ${p} of ${total} · Note ${n} of ${count}`],
