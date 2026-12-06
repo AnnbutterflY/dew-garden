@@ -1,4 +1,4 @@
-import {stop,beginWorkshopMix} from './mix.js?v=sketch-2';
+import {stop,beginWorkshopMix} from './mix.js?v=sketch-3';
 const $=id=>document.getElementById(id),KEY='dew-workshop-v2';
 const stages=[
  {
