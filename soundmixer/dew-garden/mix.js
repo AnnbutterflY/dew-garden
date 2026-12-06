@@ -16,6 +16,14 @@ const stage = document.querySelector("#stage");
 const phase = document.querySelector("#step");
 let context, timer, playing, master;
 let volume = 30;
+// A new workshop brings a short listening brief into the existing A/B activity.
+export function beginWorkshopMix(brief = {}) {
+  stop(); round = starting();
+  if (typeof brief.scene === 'string' && brief.scene.trim()) round.scene = brief.scene.slice(0,80);
+  if (typeof brief.note === 'string') round.note = brief.note.slice(0,160);
+  if (brief.slow) round.mixes.forEach(mix => { mix.bpm = 52; });
+  save(); render();
+}
 const notes = new Set();
 const escape = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[char]);
 const option = (label,value,current) => `<option value="${value}" ${String(value)===String(current)?"selected":""}>${label}</option>`;
@@ -157,6 +165,7 @@ stage.addEventListener("submit", event => {
     round.chosen = round.order[Number(data.get("chosen"))];
     history.unshift({track:round.track,scene:round.scene,preferred:round.preferred,chosen:round.chosen});
     step("result");
+    document.dispatchEvent(new CustomEvent('workshop:mix-result', {detail:{scene:round.scene,track:tunes[round.track][0],mix:{...round.mixes[round.chosen]},same:round.preferred===round.chosen}}));
   }
 });
 window.addEventListener("pagehide",stop);
