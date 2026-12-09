@@ -27,7 +27,7 @@ function frame(stamp){let dt=Math.min((stamp-lastFrame)/1000||.016,.05);lastFram
  }
  // Sort only settled pearls for depth; airborne pearls stay above the dish.
  pearls.filter(p=>p.impacted).sort((a,b)=>a.y-b.y).forEach(p=>{const bounce=p.caught||p.decorative||p.sculpted||active===p||!playing?0:Math.max(0,1-p.age/1.2)*Math.abs(Math.sin(p.age*9))*p.r*.65;let y=p.y;p.y-=bounce;drawPearl(p,p.caught?1:p.interactive?sculptureOpacity(p):clamp((1.8-p.age)/.8,0,1));p.y=y});falling.forEach(p=>{DrawnArt.paint('trail',c,p.x,p.y-p.r*2,p.r*2,p.r*3,0,.5);drawPearl(p)});
- pearls=pearls.filter(p=>!p.removeMiss&&(p.caught||p.interactive||p===active||!p.impacted||p.age<1.8));if(pearls.length>30){let removable=pearls.findIndex(p=>p.impacted&&!p.caught&&p!==active&&!p.decorative&&!p.sculpted);if(removable>=0)pearls.splice(removable,1)}
+ pearls=pearls.filter(p=>!p.removeMiss&&(p.caught||p.interactive||p===active||!p.impacted||p.age<1.8));if(pearls.filter(p=>!p.caught).length>30){let removable=pearls.findIndex(p=>p.impacted&&!p.caught&&!p.interactive&&p!==active&&!p.decorative&&!p.sculpted);if(removable>=0)pearls.splice(removable,1)}
  updateShellBits(dt);drawShellBits();
  for(const s of sparkles){s.life-=dt;s.x+=s.dx*dt*35;s.y+=s.dy*dt*35;DrawnArt.paint('star',c,s.x,s.y,10,10,0,Math.max(0,s.life)*.7)}c.globalAlpha=1;sparkles=sparkles.filter(s=>s.life>0);
  
