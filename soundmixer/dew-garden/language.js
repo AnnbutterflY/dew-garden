@@ -1,5 +1,8 @@
 (() => {
   const english = {
+"收好这一颗声音珠":"Keep this sound bead",
+"这颗声音珠已收好":"This sound bead is saved",
+"碰一下声音珠， 带去下一段。":"Touch this sound bead.\nTake it to the next part.",
 "慢慢接。 让一颗声音，落进日常。":"Take your time.\nLet a little sound land in your day.",
 "不用每颗都接住。 留几声喜欢的就好。":"No need to catch them all.\nKeep a few sounds you like.",
 "流动的分解和弦 · 逐颗短弹":"Flowing arpeggio · short, separate notes",
