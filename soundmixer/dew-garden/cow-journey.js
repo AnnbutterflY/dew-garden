@@ -2,7 +2,7 @@
 if(new URLSearchParams(location.search).get('life')!=='1'||!document.getElementById('pasture'))return;
 window.cowWorkshopJourney=true;
 const q=id=>document.getElementById(id),bar=document.querySelector('.life-toolbar');
-const legacy=document.createElement('div');legacy.hidden=true;legacy.className='cow-legacy-labels';while(bar.firstChild)legacy.append(bar.firstChild);bar.append(legacy);q('cowChat').onclick=()=>CowFeedback.notify('chat',true);q('lessonSong').disabled=true;
+const legacy=document.createElement('div');legacy.hidden=true;legacy.className='cow-legacy-labels';while(bar.firstChild)legacy.append(bar.firstChild);bar.append(legacy);q('lessonSong').disabled=true;
 let parcel,state=lifeRehearsal(),generation=0,phraseTimer,handles=new Set(),turn='idle',active=false,internalStart=false;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const titles=['① 陪我试伴奏','② 和牛一人一句','③ 弹一段今天的心情'];
