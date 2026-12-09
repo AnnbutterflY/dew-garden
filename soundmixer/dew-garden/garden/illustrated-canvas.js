@@ -2,7 +2,7 @@
 'use strict';
 function drawPlate(){DrawnArt.paint('plate',c,plate.x,plate.y+plate.ry*.2,plate.rx*2.3,plate.ry*4.8)}
 function drawLeaf(x,y,r,rotation=0){DrawnArt.paint('leaf',c,x,y,r*2,r*2,rotation)}
-function drawPearl(p,alpha=1){if(p.interactive){drawCrispPearl(p,alpha);return}const size=p.impacted?clamp((1.8-p.age)/.35,.001,1):1;const names=['pearl','pearl-stripe','pearl-dark'],sizes=[5.2,4.2,4.2];const i=Math.abs(p.n)%3;DrawnArt.paint(names[i],c,p.x,p.y,p.r*sizes[i]*size,p.r*sizes[i]*size,0,alpha)}
+function drawPearl(p,alpha=1){if(p.interactive){drawCrispPearl(p,alpha);return}const size=p.impacted&&!p.caught?clamp((1.8-p.age)/.35,.001,1):1;const names=['pearl','pearl-stripe','pearl-dark'],sizes=[5.2,4.2,4.2];const i=Math.abs(p.n)%3;DrawnArt.paint(names[i],c,p.x,p.y,p.r*sizes[i]*size,p.r*sizes[i]*size,0,alpha)}
 function drawCrispPearl(p,alpha=1){c.save();c.globalAlpha*=alpha;c.translate(p.x,p.y);const squeeze=p.squeeze||0;c.scale(1+squeeze*.8,1-squeeze*.58);if(p.crackStage>=4){renderIllustratedClay(p)}else{DrawnArt.paint(['crisp','crack-one','crack-two','crack-three'][Math.max(0,Math.min(3,p.crackStage||0))],c,0,0,p.r*2.35,p.r*2.35)}c.restore()}
 function drawShellBits(owner=null,origin=null,scale=1){for(const bit of shellBits){if(owner&&bit.owner!==owner)continue;const x=origin?origin.x+(bit.x-owner.x)*scale:bit.x,y=origin?origin.y+(bit.y-owner.y)*scale:bit.y;const size=Math.max(6,...bit.points.map(pt=>Math.hypot(...pt)))*1.8*scale;DrawnArt.paint('shell',c,x,y,size,size,bit.angle,clamp(bit.life,0,1))}}
 // Transform source pixels over a coarse mesh. Triangles are only texture clips, never illustrated shapes.

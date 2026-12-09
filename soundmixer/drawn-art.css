@@ -39,3 +39,6 @@ select{appearance:auto!important}input[type=range]{background-image:none!importa
 .journey-brand{font-size:24px!important}.journey-brand small{font-size:12px!important}.sketch-cow-page .piano-bar .lesson-key,.sketch-cow-page .piano-bar .lesson-key.target,.sketch-cow-page .piano-bar .lesson-key.pressed{background-size:1024% 474%!important;background-position:8.65% 3.96%!important}.sketch-cow-page .piano-bar .lesson-key.black,.sketch-cow-page .piano-bar .lesson-key.black.target{background-size:985% 492%!important;background-position:36.5% 3.9%!important}
 
 #stage section,#stage fieldset,.card{border:5px solid transparent!important;border-image:var(--drawn-frame) 85 stretch!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}.workshop-shell .paper-mix-art{display:flex;gap:12px;align-items:center;float:right;margin-top:-50px;margin-bottom:5px}.workshop-shell .paper-mix-art button{background:transparent!important;border:0!important;border-image:none!important}.workshop-shell .paper-mix-art .drawn-sprite{width:45px;height:55px}
+
+/* Keep the landscape quiet behind the solid, readable beads and dish. */
+.life-garden .life-photo,.life-cow .life-photo{opacity:.24!important}.daily-board>img{opacity:.24!important}
