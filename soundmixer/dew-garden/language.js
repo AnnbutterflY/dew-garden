@@ -1,5 +1,6 @@
 (() => {
   const english = {
+"每首只接开头约 12–18 秒。只在画面里的小范围接珠。点圆盘开关移动；碰到盘面或盘沿才响。结束后可重接、换曲，或带去编曲。":"Catch just 12–18 seconds inside the drawing. Tap the plate to start or stop moving within this small area. Notes sound on contact with the plate or rim. Then replay, try another piece or start composing.",
 "↓ 跟着下方亮起的琴键弹":"↓ Play the highlighted keys below","从这一句重新跟弹":"Restart this guided phrase",
 "Ⅱ 暂停试听":"Ⅱ Pause preview","▶ 试听这个伴奏":"▶ Preview this accompaniment","▶ 试听今天这一版":"▶ Preview today’s version",
 "牛在弹。听完这一句，会自动开始跟弹。":"The cow is playing. Your guided turn starts automatically afterwards.",

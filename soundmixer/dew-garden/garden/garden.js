@@ -25,7 +25,7 @@ function initializeAudio(){
  for(let ch=0;ch<2;ch++){let a=impulse.getChannelData(ch);for(let i=0;i<length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.55))*.35}
  convolver.buffer=impulse;wet=makeBus(master,.19);convolver.connect(wet);
  for(const k of ['music','touch']){const send=makeBus(convolver,.24);channels[k].connect(send)}
- musicBus=makeBus(channels.music);nature('water');nature('wind');prepareSqueezeSounds();
+ musicBus=makeBus(channels.music);nature('water');nature('wind');prepareSqueezeSounds();prepareClaySounds();
 }
 function nature(kind){
  const n=ac.sampleRate*8,buffer=ac.createBuffer(1,n,ac.sampleRate),a=buffer.getChannelData(0);let brown=0;
