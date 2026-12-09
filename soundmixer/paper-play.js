@@ -15,7 +15,7 @@ if(content){const art=document.createElement('div');art.className='paper-mix-art
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('paper-motion-toggle')||b.closest('.keys,.lesson-keys'))return;if(!b.disabled)doodle(e.clientX,e.clientY)});
 // A manual pause is remembered; system reduced-motion always takes priority.
 const toggle=document.createElement('button');toggle.type='button';toggle.className='paper-motion-toggle';toggle.onclick=()=>{still=!still;try{localStorage.setItem('paper-still',String(still))}catch{}sync();if(document.querySelector('iframe'))document.querySelector('iframe').contentWindow?.postMessage({type:'paper-motion',still},location.origin)};
-toggle.hidden=window.self!==window.top;document.body.append(toggle);sync();
+toggle.hidden=window.self!==window.top;const journeyHeader=$('.workshop-shell .journey-header');(journeyHeader||document.body).append(toggle);sync();
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='paper-motion')return;still=!!e.data.still||reduced.matches;sync()});
 window.addEventListener('storage',e=>{if(e.key==='paper-still'){still=e.newValue==='true'||reduced.matches;sync()}});
 reduced.addEventListener('change',()=>{if(reduced.matches)still=true;sync()});
