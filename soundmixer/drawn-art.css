@@ -42,3 +42,5 @@ select{appearance:auto!important}input[type=range]{background-image:none!importa
 
 /* Keep the landscape quiet behind the solid, readable beads and dish. */
 .life-garden .life-photo,.life-cow .life-photo{opacity:.24!important}.daily-board>img{opacity:.24!important}
+
+.cow-compare-hint{font-size:11px!important;color:#666;margin:3px 0 7px!important}.cow-carry #cowChat{font-size:11px;margin-right:12px!important}.meme-cow:focus-visible{outline:2px dashed #555;outline-offset:4px}

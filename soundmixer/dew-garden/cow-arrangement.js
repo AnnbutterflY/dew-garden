@@ -15,5 +15,6 @@ window.lifeCowSequence=p=>{
  for(let i=0;i<4;i++){sequence.push(...lifeCowCall(p,i),{midi:null,beats:v.space?2:.5,part:'breath'},...lifeCowReply(p,i));if(v.space)sequence.push({midi:null,beats:2,part:'breath'})}
  return sequence;
 };
+window.lifeCowAccompaniment=(event,beat,pattern)=>{if(!event.chord)return[];const chord=event.chord,span=(event.harmonyBeats||4)*beat,low=chord.map(n=>n-12);const events=pattern?[0,1,2,1,0,1,2,1].map((degree,i)=>({midi:low[degree]+(i>=4?12:0),offset:i*span/8,duration:span/8*.48,level:1})): [{midi:[low[0],low[1],chord[2],chord[0]],offset:0,duration:span*.97,level:1}];events.push({midi:(event.bass??chord[0])-12,offset:0,duration:span*.85,level:.46,bass:true});return events};
 window.lifeCowBrief=p=>{const v=lifeRehearsal(p?.rehearsal);return[v.pattern?'流动的分解和弦':'铺开的长和弦',v.chordVoice===3?'弦乐伴奏':'钢琴伴奏',v.soft?'轻一点':'',v.slow?'慢一点':'',v.space?'多留一点空白':''].filter(Boolean).join(' · ')};
 })();
