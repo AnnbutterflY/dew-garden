@@ -1,5 +1,7 @@
 (() => {
   const english = {
+"慢慢接。 让一颗声音，落进日常。":"Take your time.\nLet a little sound land in your day.",
+"不用每颗都接住。 留几声喜欢的就好。":"No need to catch them all.\nKeep a few sounds you like.",
 "流动的分解和弦 · 逐颗短弹":"Flowing arpeggio · short, separate notes",
 "铺开的长和弦 · 同时延续":"Sustained chords · together and held",
 "先单独听一小节伴奏，再轻轻加入旋律。分解：逐颗短弹；长和弦：同时铺开。":"Hear one bar of accompaniment on its own, then the melody joins softly. Arpeggio: short separate notes. Chords: together and sustained.",
